@@ -1,0 +1,250 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#000000">
+
+<title>Temu pokloni</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: black;
+    color: #00ff55;
+    font-family: Consolas, monospace;
+    overflow: hidden;
+    min-height: 100vh;
+}
+
+canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+}
+
+#terminal {
+    position: relative;
+    z-index: 2;
+    min-height: 100vh;
+    padding: 35px 20px;
+    background: rgba(0,0,0,0.35);
+}
+
+h2 {
+    font-size: 22px;
+    text-shadow: 0 0 12px #00ff55;
+}
+
+#status {
+    margin-top: 45px;
+    min-height: 45px;
+    font-size: 15px;
+}
+
+#percentage {
+    font-size: 40px;
+    font-weight: bold;
+    margin-top: 35px;
+    text-shadow: 0 0 15px #00ff55;
+}
+
+.bar {
+    width: 100%;
+    height: 15px;
+    border: 1px solid #00ff55;
+    margin-top: 15px;
+}
+
+#fill {
+    height: 100%;
+    width: 0%;
+    background: #00ff55;
+    box-shadow: 0 0 15px #00ff55;
+}
+
+.small {
+    font-size: 12px;
+    margin-top: 35px;
+}
+
+#final {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 5;
+    background: #000;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 20px;
+}
+
+.final-title {
+    color: #00ff55;
+    font-size: 25px;
+    text-shadow: 0 0 15px #00ff55;
+}
+
+.final-subtitle {
+    color: white;
+    font-size: 15px;
+    margin-top: 25px;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="matrix"></canvas>
+
+<div id="terminal">
+
+    <h2>ENTERING USERS GALLERY</h2>
+
+    <p id="status">Initializing demo...</p>
+
+    <div id="percentage">0%</div>
+
+    <div class="bar">
+        <div id="fill"></div>
+    </div>
+
+    <p class="small">TEMU GIFTS SYSTEM v1.0</p>
+
+</div>
+
+<div id="final">
+    <div>
+        <div class="final-title">
+            SIMULATION COMPLETE
+        </div>
+
+        <br>
+
+        <div style="color:#00ff55">
+            EVERY FILE ON THIS PHONE
+            <br>
+            HAS BEEN CLAIMED
+            <br><br>
+            USER: ENIS
+        </div>
+
+        <p class="final-subtitle">
+            DEMO ONLY — NO FILES ACCESSED
+        </p>
+    </div>
+</div>
+
+<script>
+
+// MATRIX BACKGROUND
+
+const canvas = document.getElementById("matrix");
+const ctx = canvas.getContext("2d");
+
+let drops = [];
+
+function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    drops = Array(
+        Math.floor(canvas.width / 16)
+    ).fill(1);
+}
+
+resize();
+window.addEventListener("resize", resize);
+
+const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+
+setInterval(() => {
+    ctx.fillStyle = "rgba(0,0,0,0.08)";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.fillStyle = "#00ff55";
+    ctx.font = "15px monospace";
+
+    for (let i = 0; i < drops.length; i++) {
+        let char = chars[
+            Math.floor(Math.random() * chars.length)
+        ];
+
+        ctx.fillText(char, i * 16, drops[i] * 16);
+
+        if (
+            drops[i] * 16 > canvas.height &&
+            Math.random() > 0.975
+        ) {
+            drops[i] = 0;
+        }
+
+        drops[i]++;
+    }
+}, 25);
+
+
+// SIMULATED TERMINAL
+
+const messages = [
+    "INITIALIZING SYSTEM...",
+    "SIMULATING PHOTO GALLERY SCAN...",
+    "SIMULATING GOOGLE HISTORY SCAN...",
+    "SIMULATING PASSWORD SECURITY CHECK...",
+    "ANALYZING PUBLIC DEVICE INFORMATION...",
+    "PREPARING USER PROFILE..."
+];
+
+let start = Date.now();
+let messageIndex = -1;
+
+const status = document.getElementById("status");
+const percentage = document.getElementById("percentage");
+const fill = document.getElementById("fill");
+
+function update() {
+
+    let elapsed = Date.now() - start;
+
+    let progress = Math.min(
+        100,
+        Math.floor(elapsed / 15000 * 100)
+    );
+
+    percentage.textContent = progress + "%";
+    fill.style.width = progress + "%";
+
+    let newIndex = Math.min(
+        messages.length - 1,
+        Math.floor(elapsed / 2500)
+    );
+
+    if (newIndex !== messageIndex) {
+        messageIndex = newIndex;
+
+        status.textContent =
+            "[ SYSTEM ] " + messages[messageIndex];
+    }
+
+    if (progress < 100) {
+        requestAnimationFrame(update);
+    } else {
+        document.getElementById("terminal").style.display = "none";
+        document.getElementById("final").style.display = "flex";
+    }
+}
+
+update();
+
+</script>
+
+</body>
+</html>
